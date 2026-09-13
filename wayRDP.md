@@ -109,9 +109,9 @@ In standard RDP implementations, display size is negotiated once during the init
 The entire resize operation happens in under 200 milliseconds without dropping the connection.
 
 ### 3. Direct Input Injection via libei
-Many Wayland tools inject input events by sending D-Bus messages to the portal. On a remote desktop running at 60 FPS, D-Bus message serialization and context switching introduce noticeable pointer lag.
+Traditional Wayland remote desktop implementations often injected input events by sending D-Bus messages to the portal. On a remote desktop running at 60 FPS, D-Bus message serialization and context switching introduce noticeable pointer lag.
 
-To solve this, `wayRDP` integrates directly with **libei** (Emulated Input), connecting straight to KWin's UNIX EIS socket.
+To ensure the lowest possible latency, `wayRDP` integrates directly with **libei** (Emulated Input), connecting straight to KWin's UNIX EIS socket.
 
 Pointer movements, mouse button presses, high-resolution discrete wheel scrolls, and EVDEV keyboard scancodes are converted into raw libei structs and dispatched directly into the compositor kernel. Input latency is virtually imperceptible.
 
@@ -154,7 +154,7 @@ The ~120 MB memory footprint during active sessions includes the entire PipeWire
 | **Native Client Support** | **mstsc / Mac RDP** | mstsc / Mac RDP | mstsc / Mac RDP | mstsc / Mac RDP | Moonlight only |
 | **Clipboard & File Transfer** | **Yes (Bidirectional)** | Text only | Text only | Partial | No |
 | **Audio Redirection** | Work in progress (local only) | Yes | Yes | Yes | Yes |
-| **Input Latency** | **Sub-millisecond (libei)**| Portal D-Bus | Mutter D-Bus | High | Low |
+| **Input Latency** | **Sub-millisecond (libei)**| Sub-millisecond (libei) | Sub-millisecond (libei) | High | Low |
 | **Active CPU Consumption** | **3% - 4%** | 15% - 30% | 15% - 25% | 40% - 70% | 2% - 5% |
 
 ---
