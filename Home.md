@@ -222,6 +222,30 @@ Or from macOS using Microsoft Remote Desktop with "Optimize for Retina display" 
 
 ---
 
+## Known Limitations
+
+While wayRDP delivers a high-performance headless remote desktop experience, several protocol, compositor, and architectural limitations apply:
+
+* **Single Virtual Display (`VIRTUAL-1`):** wayRDP provisions and manages a single isolated virtual monitor. Multi-monitor client configurations (`/multimon`) are supported by projecting a unified bounding canvas across all client monitors rather than instantiating discrete physical-style multiple virtual monitors in KWin.
+* **Audio Redirection (Work in Progress):** Remote audio streaming ([MS-RDPSND]) is currently under active development. Desktop audio currently plays through the host machine's physical speakers rather than streaming across the network to the client.
+* **H.264 Protocol Requirement:** Microsoft RDP specifications ([MS-RDPEGFX]) strictly require H.264 (`AVC420` / `AVC444`) for official client applications (Windows `mstsc.exe`, macOS Microsoft Remote Desktop, iOS/Android apps). Neither HEVC (H.265) nor AV1 are supported by official Microsoft RDP clients.
+* **TLS Authentication (Non-NLA):** FreeRDP on Linux uses standard TLS encryption with PAM validation rather than Windows CredSSP/NLA. When connecting from Windows `mstsc.exe`, the `/prompt` switch or credentials saved via `cmdkey` must be used so Windows presents the credential entry dialog.
+* **KDE Plasma 6 Wayland Exclusivity:** wayRDP is engineered specifically for KDE Plasma 6 running on Wayland (`kwin_wayland`) using `xdg-desktop-portal-kde` and `libei`. X11 sessions, GNOME Mutter, and wlroots-based compositors (Sway, Hyprland) are not supported.
+* **Hardware Encoder Throughput at 4K on Older Silicon:** At 4K or high-DPI Retina (2x scaling) resolutions, stream throughput is bounded by the host GPU's hardware video encoder (VPU). Older integrated GPUs (such as Intel Gen 9 Skylake / HD Graphics 520) may cap throughput at 25–35 FPS under 4K workloads due to fixed-function silicon limits, whereas 1080p and 1440p run at a continuous 60 FPS.
+
+---
+
+## Acknowledgements & Inspirations
+
+`wayRDP` builds directly on the shoulders of the open-source Linux display and remote desktop communities. The project is heavily inspired by and indebted to:
+
+* **[KDE KRdp (`krdpserver`)](https://invent.kde.org/plasma/krdp):** Served as a primary architectural reference for FreeRDP integration within the modern KDE ecosystem, session security lifecycle, and KPipeWire video streaming pipelines.
+* **[gnome-remote-desktop](https://gitlab.gnome.org/GNOME/gnome-remote-desktop):** Pioneered the headless virtual monitor remote desktop paradigm on Wayland compositors.
+* **[FreeRDP](https://www.freerdp.org/):** The foundational open-source Remote Desktop Protocol core that powers wayRDP's dynamic virtual channels (`RDPGFX`, `RDPEDISP`, `CLIPRDR`), connection negotiation, and TLS cryptography.
+* **[KPipeWire](https://invent.kde.org/plasma/kpipewire) & [libei](https://gitlab.freedesktop.org/libinput/libei):** Provided the low-latency building blocks for zero-copy DMA-BUF video capture and direct Wayland emulated input injection.
+* **[lamco-rdp-server](https://github.com/lamco/rdp-server):** Provided valuable community insights and design discussions regarding standalone RDP server mechanics on Linux.
+
+---
 
 ### What is Next
 Remote audio output redirection ([MS-RDPSND]) is currently in active development. Today, desktop audio plays through the host machine physical speakers rather than streaming to the remote client. We are working on a clean PipeWire virtual sink pipeline to complete full audio redirection in an upcoming release.
@@ -231,3 +255,4 @@ Remote audio output redirection ([MS-RDPSND]) is currently in active development
 Wayland has brought massive architectural improvements to Linux display compositing, but remote access was left behind in the transition.
 
 By combining the XDG Desktop Portal virtual display backend, `kscreen-doctor`, direct `libei` sockets, and zero-copy PipeWire VA-API encoding, `wayRDP` proves that KDE Plasma 6 can deliver a remote desktop experience that rivals commercial solutions on Windows and macOS.
+
