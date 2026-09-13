@@ -50,8 +50,8 @@ In this post, I want to walk through why existing remote desktop tools on Linux 
 
 When you survey the Linux remote desktop landscape today, you quickly realize every existing solution suffers from one of three fatal flaws:
 
-### 1. The Physical Screen Mirror Problem (KDE KRdp and lamco-rdp-server)
-KDE Plasma 6 introduced `krdpserver` (KRdp), and projects like `lamco-rdp-server` have emerged in the Rust community. Both are well-engineered, but they are built purely for **screen sharing / screen mirroring**.
+### 1. The Physical Screen Mirror Problem (KDE KRdp)
+KDE Plasma 6 introduced `krdpserver` (KRdp). While well-engineered, it is built purely for **screen sharing / screen mirroring**.
 
 When you connect with these tools, they hook into your physical display outputs (like `eDP-1` or `HDMI-1`) and duplicate the pixels. This creates serious issues:
 * **Zero Privacy:** If you connect from an airport or hotel to your home machine, your physical monitor at home lights up and mirrors everything you are doing in plain sight.
@@ -249,7 +249,6 @@ While wayRDP delivers a high-performance headless remote desktop experience, sev
 * **[gnome-remote-desktop](https://gitlab.gnome.org/GNOME/gnome-remote-desktop):** Pioneered the headless virtual monitor remote desktop paradigm on Wayland compositors.
 * **[FreeRDP](https://www.freerdp.org/):** The foundational open-source Remote Desktop Protocol core that powers wayRDP's dynamic virtual channels (`RDPGFX`, `RDPEDISP`, `CLIPRDR`), connection negotiation, and TLS cryptography.
 * **[KPipeWire](https://invent.kde.org/plasma/kpipewire) & [libei](https://gitlab.freedesktop.org/libinput/libei):** Provided the low-latency building blocks for zero-copy DMA-BUF video capture and direct Wayland emulated input injection.
-* **[lamco-rdp-server](https://github.com/lamco/rdp-server):** Provided valuable community insights and design discussions regarding standalone RDP server mechanics on Linux.
 
 ---
 
