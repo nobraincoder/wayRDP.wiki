@@ -128,47 +128,6 @@ During active 60 FPS streaming at 1728x1084 resolution, total CPU utilization on
 
 ---
 
-## The Hard Bugs We Had to Solve
-
-Building this system uncovered several subtle, undocumented edge cases across Wayland, FreeRDP, and GPU hardware drivers.
-
-### Bug 1: The Trailing Ghost Window Problem (VA-API async_depth)
-Early in testing, we noticed an unsettling glitch: when you closed an application window or an animation faded out, a faint translucent image of the window lingered frozen on the screen. The moment you nudged your mouse, the ghost image vanished.
-
-**The Cause:**
-By default, KPipeWire configured VA-API hardware encoding with an `async_depth` of 2. This means the GPU driver buffers frames in an internal asynchronous queue, waiting for a future frame to push the previous one out.
-
-Because Wayland capture only produces frames when the screen changes (damage-driven capture), closing a window produces a final clean frame and then goes completely silent. The clean frame sat trapped inside the GPU silicon waiting for new input!
-
-**The Fix:**
-We enforced `PipeWireBaseEncodedStream::Speed` preference. In KPipeWire's VA-API implementation, `Speed` sets `async_depth = 1` and `-tune zerolatency`. Every single frame rendered by KWin is flushed to the network immediately, completely eliminating ghost frames.
-
-### Bug 2: Buffer Starvation (Cannot Allocate Memory)
-During rapid window resizing, the server logs would suddenly throw:
-`Failed receiving filtered frame: Cannot allocate memory`
-The video stream would freeze completely.
-
-**The Cause:**
-To keep latency minimal, we initially restricted `maxPendingFrames` to 4. But during a resolution change, the hardware encoder must reallocate surface pools while processing in-flight frames. A 4-frame queue starved the driver of surface memory.
-
-**The Fix:**
-We tuned the bounded queue to **25 pending frames**. This provides ample buffer headroom for resolution transitions while remaining fully bounded so memory consumption never bloats.
-
-### Bug 3: Live Sync with KDE System Settings
-Most remote desktop servers force you to hand-edit configuration files to adjust scroll direction, pointer acceleration, or cursor sizes.
-
-We wanted `wayRDP` to feel like an extension of the physical machine. We built `SystemInputSettings`:
-* It queries KWin D-Bus (`org.kde.KWin.InputDeviceManager`) and parses `~/.config/kcminputrc` and `kdeglobals`.
-* It uses `QFileSystemWatcher` to monitor these files in real time.
-* If you open KDE System Settings on your laptop and toggle Touchpad Natural Scrolling, change your pointer speed, or swap to Left-Handed mouse mode, `wayRDP` detects the write and hot-reloads the input mapping instantly in the active session without restarting the daemon.
-
-### Bug 4: Disconnect Auto-Lock
-Leaving a remote workstation unlocked after quitting a session is a major security vulnerability.
-
-`wayRDP` includes a dedicated `SessionLifecycleController`. The moment the FreeRDP client drops or disconnects, the server dispatches an immediate lock command via KScreenLocker D-Bus (`org.freedesktop.ScreenSaver.Lock`), with an automatic fallback to systemd `loginctl lock-session`. Your physical seat remains secure.
-
----
-
 ## Performance and Resource Metrics
 
 Here are the real-world resource measurements from our running daemon on Arch Linux / KDE Plasma 6:
@@ -241,17 +200,6 @@ While wayRDP delivers a high-performance headless remote desktop experience, sev
 
 ---
 
-## Acknowledgements & Inspirations
-
-`wayRDP` builds directly on the shoulders of the open-source Linux display and remote desktop communities. The project is heavily inspired by and indebted to:
-
-* **[KDE KRdp (`krdpserver`)](https://invent.kde.org/plasma/krdp):** Served as a primary architectural reference for FreeRDP integration within the modern KDE ecosystem, session security lifecycle, and KPipeWire video streaming pipelines.
-* **[gnome-remote-desktop](https://gitlab.gnome.org/GNOME/gnome-remote-desktop):** Pioneered the headless virtual monitor remote desktop paradigm on Wayland compositors.
-* **[FreeRDP](https://www.freerdp.org/):** The foundational open-source Remote Desktop Protocol core that powers wayRDP's dynamic virtual channels (`RDPGFX`, `RDPEDISP`, `CLIPRDR`), connection negotiation, and TLS cryptography.
-* **[KPipeWire](https://invent.kde.org/plasma/kpipewire) & [libei](https://gitlab.freedesktop.org/libinput/libei):** Provided the low-latency building blocks for zero-copy DMA-BUF video capture and direct Wayland emulated input injection.
-
----
-
 ## What's Next (Roadmap)
 
 Active engineering and planned milestones for upcoming `wayRDP` releases:
@@ -277,6 +225,17 @@ Active engineering and planned milestones for upcoming `wayRDP` releases:
   * Add high-refresh-rate stream pacing and investigate 10-bit / HDR color pipelines for high-end client hardware.
 * **Compositor Architecture Expansion:**
   * Implement native GNOME Mutter and generic wlroots backends for `IVirtualDisplayBackend`.
+
+---
+
+## Acknowledgements & Inspirations
+
+`wayRDP` builds directly on the shoulders of the open-source Linux display and remote desktop communities. The project is heavily inspired by and indebted to:
+
+* **[KDE KRdp (`krdpserver`)](https://invent.kde.org/plasma/krdp):** Served as a primary architectural reference for FreeRDP integration within the modern KDE ecosystem, session security lifecycle, and KPipeWire video streaming pipelines.
+* **[gnome-remote-desktop](https://gitlab.gnome.org/GNOME/gnome-remote-desktop):** Pioneered the headless virtual monitor remote desktop paradigm on Wayland compositors.
+* **[FreeRDP](https://www.freerdp.org/):** The foundational open-source Remote Desktop Protocol core that powers wayRDP's dynamic virtual channels (`RDPGFX`, `RDPEDISP`, `CLIPRDR`), connection negotiation, and TLS cryptography.
+* **[KPipeWire](https://invent.kde.org/plasma/kpipewire) & [libei](https://gitlab.freedesktop.org/libinput/libei):** Provided the low-latency building blocks for zero-copy DMA-BUF video capture and direct Wayland emulated input injection.
 
 ---
 
