@@ -177,7 +177,7 @@ The installer verifies your dependencies, compiles with release optimizations, i
 Connect from Windows using:
 `mstsc /v:<HOST_IP>:3390 /prompt`
 
-Or from macOS using Microsoft Remote Desktop with "Optimize for Retina display" enabled.
+Or from macOS using Windows app with "Optimize for Retina display" enabled.
 
 ---
 
