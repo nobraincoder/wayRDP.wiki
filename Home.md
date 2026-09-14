@@ -11,7 +11,7 @@ In this post, I want to walk through why existing remote desktop tools on Linux 
 ```
                     +------------------------------------------+
                     |           Windows / macOS Client         |
-                    |     (mstsc.exe / MS Remote Desktop)      |
+                    |          (mstsc.exe / Windows app)       |
                     +--------------------+---------------------+
                                          |  RDP over TLS (Port 3390)
                                          v
@@ -35,7 +35,7 @@ In this post, I want to walk through why existing remote desktop tools on Linux 
 | KDE Plasma 6 & KWin (Wayland)                                                     |
 |                                                                                   |
 |   +---------------------------------------------------------------------------+   |
-|   | Headless Output: VIRTUAL-1 (Isolated, dynamic resolution, fractional scale)|   |
+|   | Headless Output: VIRTUAL-1(Isolated, dynamic resolution, fractional scale)|   |
 |   +---------------------------------------------------------------------------+   |
 |                                                                                   |
 |   +--------------------------+                     +--------------------------+   |
@@ -185,7 +185,7 @@ Or from macOS using Windows app with "Optimize for Retina display" enabled.
 
 Inherent protocol, platform, and hardware architectural boundaries:
 
-* **Microsoft RDP Protocol Constraints:** Microsoft RDP specifications ([MS-RDPEGFX]) strictly mandate H.264 (`AVC420` / `AVC444`) for official client applications (Windows `mstsc.exe`, macOS Microsoft Remote Desktop, iOS/Android apps). Modern open codecs like AV1 or HEVC (H.265) are not supported by Microsoft RDP specifications.
+* **Microsoft RDP Protocol Constraints:** Microsoft RDP specifications ([MS-RDPEGFX]) strictly mandate H.264 (`AVC420` / `AVC444`) for official client applications (Windows `mstsc.exe`, macOS Windows app, iOS/Android apps). Modern open codecs like AV1 or HEVC (H.265) are not supported by Microsoft RDP specifications.
 * **KDE Plasma 6 Wayland Exclusivity:** `wayRDP` is engineered specifically around KWin Wayland, `xdg-desktop-portal-kde`, and `libei`. Traditional X11 sessions, GNOME Mutter, and generic wlroots compositors are outside the scope of this architecture.
 * **Personal Workstation Model:** Designed for single-user workstation remote access rather than multi-tenant or concurrent multi-seat enterprise terminal server hosting.
 * **Hardware Silicon Limits at 4K / Retina:** At 4K or high-DPI Retina (2x scaling) resolutions, stream throughput is physically bounded by the host GPU's hardware video encoder (VPU). Older integrated GPUs (such as Intel Gen 9 Skylake / HD Graphics 520) cap throughput at 25–35 FPS under 4K workloads due to fixed-function silicon limits, whereas 1080p and 1440p run at a continuous 60 FPS.
